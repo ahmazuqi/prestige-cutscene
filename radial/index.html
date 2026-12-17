@@ -490,8 +490,7 @@
         els[i].classList.add('on');
         setTimeout(function () { els[i].classList.remove('on'); }, 250);
         stage.classList.add('closed');
-        say(it.m);
-        // Kirim action ke Pawn via Aurora CEF
+        // Kirim action ke Pawn via Aurora CEF (tanpa notif — radial langsung tertutup)
         _cefEmit('radial:action', it.id);
     }
 
