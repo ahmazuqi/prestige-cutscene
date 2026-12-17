@@ -1,438 +1,533 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Modern Radial Menu - Solid Black</title>
-<style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+    <meta charset="utf-8">
+    <title>PTRP Radial Menu</title>
+    <meta name="claude:search" content="Radial menu cyberpunk neon untuk server roleplay PTRP San Andreas dengan lima pilihan: Inventory, Phone, Toys/Clothes, Show KTP, dan Close. Ada HUD, grid perspektif, radar, dan jam. Bisa diklik atau ditekan tombol 1-4, Esc, dan M. Logo tengah bisa diganti. Mirip menu HUD GTA V FiveM.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <style>
+        :root {
+            --bg: #04040f;
+            --bg2: #160a3a;
+            --cyan: #27f0ff;
+            --mag: #ff2e9a;
+            --yel: #ffe14a;
+            --vio: #a24dff;
+            --grn: #19ffb0;
+            --ink: #e9f1ff;
+            --glass: rgba(12,10,44,.78);
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            color-scheme: dark;
+        }
 
-    body {
-        background: transparent;
-        height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-    }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) { --bg: #04040f; }
+        }
 
-    /* PERKECIL CONTAINER UTAMA */
-    .radial-container {
-        position: relative;
-        width: 380px;
-        height: 380px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
+        :root[data-theme="dark"] { --bg: #04040f; }
 
-    /* =========================================
-       MENU UTAMA
-       ========================================= */
-    .main-ring {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
+        html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 
-    .main-ring.blurred {
-        transform: scale(0.85);
-        opacity: 0.3;
-        pointer-events: none;
-    }
+        * { box-sizing: border-box; }
 
-    /* Tombol Tengah (EXIT) */
-    .center-btn {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 55px;
-        height: 55px;
-        /* Ubah jadi Hitam Padat */
-        background: #000000;
-        border: 2px solid #333;
-        border-radius: 50%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        cursor: pointer;
-        z-index: 10;
-        box-shadow: 0 0 15px rgba(0, 0, 0, 0.8);
-        transition: all 0.2s ease;
-    }
-    .center-btn:hover {
-        transform: translate(-50%, -50%) scale(1.05);
-        background: #1a1a1a;
-        box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
-    }
-    .center-btn svg {
-        width: 20px;
-        height: 20px;
-    }
-    .center-btn span {
-        font-size: 8px;
-        font-weight: 800;
-        margin-top: 2px;
-        letter-spacing: 1px;
-    }
+        html, body { margin: 0; height: 100%; }
 
-    /* =========================================
-       BOX MENU (BELAH KETUPAT)
-       ========================================= */
-    .menu-node {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 50px;
-        height: 50px;
-        /* Ubah jadi Hitam Padat */
-        background: #000000;
-        border: 1px solid #222;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #a1a1aa;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        margin-top: -25px;
-        margin-left: -25px;
-    }
+        body {
+            background: transparent;
+            color: var(--ink);
+            font-family: Rajdhani, "Segoe UI", system-ui, sans-serif;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
 
-    .menu-node:hover {
-        background: #111111;
-        border-color: #555;
-        color: #fff;
-        box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
-    }
+        /* latar */
+        #grid {
+            position: fixed;
+            left: -50%;
+            right: -50%;
+            bottom: 0;
+            height: 55%;
+            background:
+                linear-gradient(90deg, rgba(255,46,154,.45) 1px, transparent 1px) 0 0 / 60px 60px,
+                linear-gradient(0deg, rgba(39,240,255,.35) 1px, transparent 1px) 0 0 / 60px 60px;
+            transform: perspective(420px) rotateX(62deg);
+            transform-origin: 50% 100%;
+            mask: linear-gradient(0deg, #000 10%, transparent 90%);
+            -webkit-mask: linear-gradient(0deg, #000 10%, transparent 90%);
+            animation: gridmove 3s linear infinite;
+            pointer-events: none;
+        }
 
-    .node-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        pointer-events: none;
-    }
+        @keyframes gridmove { to { background-position: 0 0, 0 60px; } }
 
-    .menu-node svg {
-        width: 18px;
-        height: 18px;
-        margin-bottom: 2px;
-    }
-    .menu-node span {
-        font-size: 7px;
-        font-weight: 600;
-        text-align: center;
-        max-width: 40px;
-        line-height: 1.1;
-        letter-spacing: 0.3px;
-    }
+        #glow {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255,46,154,.22), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(39,240,255,.2), transparent 40%);
+            pointer-events: none;
+        }
 
-    /* Posisi Ring */
-    .node-1 { transform: rotate(45deg) translate(0, -90px) rotate(-45deg); }
-    .node-2 { transform: rotate(45deg) translate(90px, 0) rotate(-45deg); }
-    .node-3 { transform: rotate(45deg) translate(0, 90px) rotate(-45deg); }
-    .node-4 { transform: rotate(45deg) translate(-90px, 0) rotate(-45deg); }
-    .node-5 { transform: rotate(45deg) translate(63px, -63px) rotate(-45deg); }
-    .node-6 { transform: rotate(45deg) translate(63px, 63px) rotate(-45deg); }
-    .node-7 { transform: rotate(45deg) translate(-63px, 63px) rotate(-45deg); }
-    .node-8 { transform: rotate(45deg) translate(-63px, -63px) rotate(-45deg); }
+        #scan {
+            position: fixed;
+            left: 0;
+            right: 0;
+            height: 120px;
+            top: -120px;
+            background: linear-gradient(180deg, transparent, rgba(39,240,255,.09), transparent);
+            animation: scan 7s linear infinite;
+            pointer-events: none;
+            z-index: 6;
+        }
 
-    /* Hover Fix */
-    .node-1:hover { transform: rotate(45deg) translate(0, -90px) rotate(-45deg); }
-    .node-2:hover { transform: rotate(45deg) translate(90px, 0) rotate(-45deg); }
-    .node-3:hover { transform: rotate(45deg) translate(0, 90px) rotate(-45deg); }
-    .node-4:hover { transform: rotate(45deg) translate(-90px, 0) rotate(-45deg); }
-    .node-5:hover { transform: rotate(45deg) translate(63px, -63px) rotate(-45deg); }
-    .node-6:hover { transform: rotate(45deg) translate(63px, 63px) rotate(-45deg); }
-    .node-7:hover { transform: rotate(45deg) translate(-63px, 63px) rotate(-45deg); }
-    .node-8:hover { transform: rotate(45deg) translate(-63px, -63px) rotate(-45deg); }
+        @keyframes scan { to { top: 100%; } }
 
-    /* =========================================
-       SUB-MENU
-       ========================================= */
-    .submenu {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%) scale(0.8);
-        opacity: 0;
-        pointer-events: none;
-        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        z-index: 20;
-    }
+        /* HUD */
+        .corner {
+            position: fixed;
+            width: 46px;
+            height: 46px;
+            border: 3px solid var(--cyan);
+            z-index: 4;
+            filter: drop-shadow(0 0 6px var(--cyan));
+        }
 
-    .submenu.active {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 1;
-        pointer-events: auto;
-    }
+        .c1 { left: 14px; top: calc(14px + env(safe-area-inset-top, 0px)); border-right: 0; border-bottom: 0; }
+        .c2 { right: 14px; top: calc(14px + env(safe-area-inset-top, 0px)); border-left: 0; border-bottom: 0; border-color: var(--mag); filter: drop-shadow(0 0 6px var(--mag)); }
+        .c3 { left: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); border-right: 0; border-top: 0; border-color: var(--mag); filter: drop-shadow(0 0 6px var(--mag)); }
+        .c4 { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); border-left: 0; border-top: 0; }
 
-    .sub-item {
-        position: absolute;
-        width: 50px;
-        height: 50px;
-        /* Ubah jadi Hitam Padat */
-        background: #000000;
-        border: 1px solid #222;
-        border-radius: 12px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: #d4d4d8;
-        cursor: pointer;
-        transition: all 0.2s;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.8);
-        transform: translate(-50%, -50%);
-    }
+        .hud {
+            position: fixed;
+            z-index: 4;
+            font-weight: 700;
+            letter-spacing: .12em;
+            font-size: 15px;
+            color: #9fb4ff;
+            line-height: 1.35;
+        }
 
-    .sub-item:hover {
-        background: #111111;
-        color: #fff;
-        border-color: #555;
-        box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
-    }
+        .hud b {
+            display: block;
+            font: 900 22px Orbitron, sans-serif;
+            letter-spacing: .14em;
+            color: #fff;
+            text-shadow: 0 0 10px var(--cyan), 2px 0 var(--mag), -2px 0 var(--cyan);
+            animation: glitch 5s steps(1) infinite;
+        }
 
-    .sub-item svg { width: 18px; height: 18px; margin-bottom: 2px; pointer-events: none; }
-    .sub-item span { font-size: 7px; font-weight: 700; pointer-events: none; text-align: center; }
+        @keyframes glitch {
+            0%, 92%, 100% { transform: none; }
+            93%  { transform: translate(3px, 0);   clip-path: inset(20% 0 40% 0); }
+            95%  { transform: translate(-3px, 1px); clip-path: inset(60% 0 5% 0); }
+            97%  { transform: none;                 clip-path: none; }
+        }
 
-    /* Tombol Tutup (Warna Merah) */
-    .sub-close {
-        background: #330000; /* Merah Gelap Padat */
-        border-color: #550000;
-        color: #ff8888;
-    }
-    .sub-close:hover {
-        background: #550000;
-        border-color: #ff0000;
-        color: #ffffff;
-        box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
-    }
+        .tl { left: 32px;  top: calc(30px + env(safe-area-inset-top, 0px)); }
+        .tr { right: 32px; top: calc(30px + env(safe-area-inset-top, 0px)); text-align: right; }
+        .bl { left: 32px;  bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+        .br { right: 32px; bottom: calc(30px + env(safe-area-inset-bottom, 0px)); text-align: right; }
 
-    /* Posisi Sub-menu Lainnya */
-    #sub-others .sub-item:nth-child(1) { top: -100px; left: -55px; }
-    #sub-others .sub-item:nth-child(2) { top: -125px; left: 0px; }
-    #sub-others .sub-item:nth-child(3) { top: -100px; left: 55px; }
-    #sub-others .sub-item:nth-child(4) { top: -100px; left: 115px; }
+        .dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--grn);
+            box-shadow: 0 0 10px var(--grn);
+            margin-right: 8px;
+            animation: blink 1.4s infinite;
+        }
 
-    /* Posisi Sub-menu Car (Grid di Kanan) */
-    #sub-car { 
-        display: grid; 
-        grid-template-columns: repeat(2, 1fr); 
-        gap: 8px;
-        margin-left: 90px; 
-    }
-    
-    #sub-car {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%) translateX(100px) scale(0.8);
-        opacity: 0;
-        pointer-events: none;
-    }
-    #sub-car.active {
-        transform: translate(-50%, -50%) translateX(100px) scale(1);
-        opacity: 1;
-        pointer-events: auto;
-    }
+        @keyframes blink { 50% { opacity: .25; } }
 
-    #sub-car .sub-item {
-        position: relative;
-        transform: none;
-        top: auto;
-        left: auto;
-    }
-    #sub-car .sub-item:hover { transform: translateY(-2px); }
+        #clock {
+            font: 700 26px Orbitron, sans-serif;
+            color: var(--cyan);
+            text-shadow: 0 0 12px var(--cyan);
+            letter-spacing: .08em;
+        }
 
-    #sub-car .sub-close {
-        grid-column: span 2;
-        width: 100%;
-        height: 30px;
-        flex-direction: row;
-        gap: 5px;
-        border-radius: 8px;
-    }
-    #sub-car .sub-close svg { margin-bottom: 0; width: 12px; height: 12px; }
-    #sub-car .sub-close span { font-size: 8px; }
+        .eq { display: flex; gap: 3px; align-items: flex-end; height: 22px; margin-top: 6px; }
 
-    .overlay { position: fixed; inset: 0; display: none; z-index: 15; }
-    .overlay.active { display: block; }
+        .eq i {
+            width: 5px;
+            height: 100%;
+            background: var(--mag);
+            box-shadow: 0 0 6px var(--mag);
+            transform-origin: bottom;
+            animation: eq 1s ease-in-out infinite;
+        }
 
-</style>
+        .eq i:nth-child(2n)  { background: var(--cyan); box-shadow: 0 0 6px var(--cyan); animation-duration: .7s; }
+        .eq i:nth-child(3n)  { animation-duration: 1.3s; animation-delay: -.4s; }
+
+        @keyframes eq {
+            0%, 100% { transform: scaleY(.2); }
+            50%       { transform: scaleY(1); }
+        }
+
+        kbd {
+            font: 700 14px Rajdhani, sans-serif;
+            border: 1.5px solid var(--yel);
+            color: var(--yel);
+            padding: 1px 7px;
+            margin-left: 4px;
+            clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+        }
+
+        /* menu */
+        #stage {
+            width: 84vmin;
+            height: 84vmin;
+            max-width: 760px;
+            max-height: 760px;
+            position: relative;
+            z-index: 3;
+            transition: opacity .3s linear;
+            will-change: opacity;
+            transform: translateZ(0);
+        }
+
+        #stage.closed { opacity: 0; pointer-events: none; }
+
+        #radar {
+            position: absolute;
+            inset: 6%;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent 0 78%, rgba(39,240,255,.28) 100%);
+            animation: rot 4s linear infinite;
+            mask: radial-gradient(circle, transparent 24%, #000 25%);
+            -webkit-mask: radial-gradient(circle, transparent 24%, #000 25%);
+        }
+
+        @keyframes rot { to { transform: rotate(360deg); } }
+
+        svg { width: 100%; height: 100%; overflow: visible; display: block; position: relative; }
+
+        .seg          { cursor: pointer; outline: none; }
+        .seg .shape   { fill: url(#fillG); stroke: var(--c); stroke-width: 2.5; transition: filter .2s; }
+        .seg .wash    { fill: var(--c); opacity: 0; transition: opacity .2s; }
+        .seg .acc     { fill: none; stroke: var(--c); stroke-linecap: butt; }
+
+        .seg:hover .shape,
+        .seg:focus-visible .shape,
+        .seg.on .shape { stroke-width: 4.5; }
+
+        .seg:hover .wash,
+        .seg:focus-visible .wash,
+        .seg.on .wash  { opacity: .28; }
+
+        .seg:active .wash { opacity: .5; }
+
+        .seg .ic        { transition: transform .2s; transform-box: fill-box; }
+        .seg:hover .ic  { transform: translateY(-4px) scale(1.08); }
+
+        .lbl  { font: 700 25px Rajdhani, "Segoe UI", Arial, sans-serif; letter-spacing: .08em; fill: #fff; text-anchor: middle; }
+
+        .key rect { fill: rgba(8,8,34,.95); stroke: var(--c); stroke-width: 2; }
+        .key text { font: 700 20px Rajdhani, sans-serif; fill: var(--c); text-anchor: middle; }
+
+        .ico   { fill: rgba(255,255,255,.06); stroke: var(--c); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+        .ico-l { fill: none; stroke: var(--c); stroke-width: 3.5; stroke-linecap: round; }
+
+        .ring     { fill: none; }
+        .logoRing { fill: none; stroke: var(--cyan); stroke-width: 4; }
+
+        .dflt-p { font: 900 54px Orbitron, sans-serif; fill: #fff; text-anchor: middle; }
+        .tick   { font: 700 15px Rajdhani, sans-serif; fill: #6f84d8; letter-spacing: .2em; text-anchor: middle; }
+
+        button.b {
+            font: 700 16px Rajdhani, sans-serif;
+            color: var(--ink);
+            background: var(--glass);
+            border: 1.5px solid var(--cyan);
+            padding: 9px 16px;
+            cursor: pointer;
+            transition: box-shadow .2s, background .2s;
+            clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+        }
+
+        button.b:hover,
+        button.b:focus-visible {
+            box-shadow: 0 0 14px var(--cyan);
+            background: rgba(40,50,140,.8);
+            outline: none;
+        }
+
+        #toast {
+            position: fixed;
+            top: calc(18px + env(safe-area-inset-top, 0px));
+            left: 50%;
+            transform: translate(-50%, -90px);
+            background: var(--glass);
+            border: 1.5px solid var(--cyan);
+            padding: 10px 22px;
+            font: 700 18px Rajdhani, sans-serif;
+            letter-spacing: .06em;
+            box-shadow: 0 0 22px rgba(39,240,255,.5);
+            transition: transform .3s;
+            z-index: 8;
+            max-width: 90vw;
+            text-align: center;
+            clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+        }
+
+        #toast.show { transform: translate(-50%, 0); }
+
+        #open {
+            display: none;
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            width: max-content;
+            height: max-content;
+            font-size: 20px;
+            padding: 14px 28px;
+            z-index: 7;
+        }
+
+        #stage.closed ~ #open { display: block; }
+
+        @media (max-width: 640px) {
+            .bl, .br     { display: none; }
+            .hud         { font-size: 12px; }
+            .hud b       { font-size: 17px; }
+            #clock       { font-size: 20px; }
+            .tl          { left: 26px; }
+            .tr          { right: 26px; }
+        }
+
+        @keyframes fin { from { opacity: 0; } }
+
+        #stage { animation: fin .4s ease; }
+    </style>
 </head>
 <body>
 
-    <div class="overlay" id="overlay" onclick="closeSubmenus()"></div>
+<div id="stage">
+    <svg viewBox="0 0 800 800" aria-label="Menu radial PTRP">
+        <defs>
+            <linearGradient id="fillG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0a1250" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#210b4f" stop-opacity=".35"/>
+            </linearGradient>
+            <radialGradient id="core">
+                <stop offset="0" stop-color="#16226f"/>
+                <stop offset="1" stop-color="#05061c"/>
+            </radialGradient>
+            <clipPath id="logoClip">
+                <circle cx="400" cy="400" r="138"/>
+            </clipPath>
+        </defs>
+        <circle cx="400" cy="400" r="192" fill="#05061a" opacity=".12"/>
+        <!-- cincin dekorasi luar -->
+        <g><circle class="ring" cx="400" cy="400" r="388" stroke="#27f0ff" stroke-width="12" stroke-dasharray="2 26" opacity=".55"/></g>
+        <g><circle class="ring" cx="400" cy="400" r="376" stroke="#ff2e9a" stroke-width="2" stroke-dasharray="120 30 20 30" opacity=".8"/></g>
+        <g class="spin"><circle class="ring" cx="400" cy="400" r="170" stroke="#27f0ff" stroke-width="3" stroke-dasharray="46 22"/></g>
+        <g class="spinr"><circle class="ring" cx="400" cy="400" r="162" stroke="#ff2e9a" stroke-width="2" stroke-dasharray="4 10" opacity=".8"/></g>
+        <g id="deco"></g>
+        <g id="segs"></g>
+        <g id="logoCenter">
+            <circle cx="400" cy="400" r="150" fill="url(#core)" opacity=".45"/>
+            <g class="spin"><polygon id="hex" fill="none" stroke="#ff2e9a" stroke-width="2.5" opacity=".9"/></g>
+            <text class="dflt-p" id="dflt" x="400" y="420" style="display:none">PTRP</text>
+            <image id="logoImg" x="262" y="262" width="276" height="276" preserveAspectRatio="xMidYMid meet" clip-path="url(#logoClip)" href="asset/logo.png"/>
+            <circle class="logoRing" cx="400" cy="400" r="150"/>
+        </g>
+    </svg>
+</div>
+<div id="toast" role="status"></div>
 
-    <div class="radial-container">
-        
-        <!-- MENU UTAMA -->
-        <div class="main-ring" id="mainRing">
-            
-            <!-- Tombol Tengah: EXIT -->
-            <div class="center-btn" onclick="send('close')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                    <polyline points="16 17 21 12 16 7"></polyline>
-                    <line x1="21" y1="12" x2="9" y2="12"></line>
-                </svg>
-                <span>EXIT</span>
-            </div>
+<script>
+(function () {
+    // ── Radial menu logic ────────────────────────────────────────────────────
+    var C = 400, R1 = 178, R2 = 362, HALF = 33;
 
-            <div class="menu-node node-1" onclick="send('phone')">
-                <div class="node-content">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
-                    <span>Phone</span>
-                </div>
-            </div>
+    function P(r, a) {
+        a = a * Math.PI / 180;
+        return [C + r * Math.cos(a), C + r * Math.sin(a)];
+    }
 
-            <div class="menu-node node-2" onclick="send('stats')">
-                <div class="node-content">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                    <span>Stats</span>
-                </div>
-            </div>
+    function seg(a) {
+        var s = P(R2, a - HALF), e = P(R2, a + HALF), e2 = P(R1, a + HALF), s2 = P(R1, a - HALF);
+        return 'M' + s + 'A' + R2 + ' ' + R2 + ' 0 0 1 ' + e + 'L' + e2 + 'A' + R1 + ' ' + R1 + ' 0 0 0 ' + s2 + 'Z';
+    }
 
-            <div class="menu-node node-3" onclick="openSubmenu('sub-car')">
-                <div class="node-content">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
-                    <span>My Car</span>
-                </div>
-            </div>
+    function arc(r, a1, a2) {
+        return 'M' + P(r, a1) + 'A' + r + ' ' + r + ' 0 0 1 ' + P(r, a2);
+    }
 
-            <div class="menu-node node-4" onclick="send('document')">
-                <div class="node-content">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    <span>Document</span>
-                </div>
-            </div>
+    var I = {
+        inv: '<path class="ico" d="M-22-8a22 22 0 0 1 44 0v30a8 8 0 0 1-8 8h-28a8 8 0 0 1-8-8z"/><path class="ico-l" d="M-10-26v-6a10 10 0 0 1 20 0v6M-12 4h24M-12 18h24"/><rect class="ico" x="-12" y="2" width="24" height="18" rx="4"/>',
+        ph:  '<rect class="ico" x="-18" y="-32" width="36" height="64" rx="8"/><path class="ico-l" d="M-6-26h12M-4 26h8"/><path class="ico-l" d="M-6-6v14M-6-6h8a5 5 0 0 1 0 10h-8"/>',
+        cl:  '<path class="ico" d="M-14-28l-22 12 7 14 8-4v32h42v-32l8 4 7-14-22-12a14 14 0 0 1-28 0z" transform="scale(.9)"/><path class="ico" d="M6 18h28l6 8H0z" transform="translate(6 -2)"/>',
+        id:  '<rect class="ico" x="-34" y="-22" width="68" height="44" rx="6"/><circle class="ico-l" cx="-16" cy="-6" r="7"/><path class="ico-l" d="M-26 14a10 10 0 0 1 20 0M0-10h24M0 0h24M0 10h18"/>',
+        x:   '<circle class="ico" cx="0" cy="0" r="30"/><path class="ico-l" d="M-12-12l24 24M12-12l-24 24" stroke-width="6"/>'
+    };
 
-            <div class="menu-node node-5" onclick="send('gps')">
-                <div class="node-content">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    <span>GPS</span>
-                </div>
-            </div>
+    var items = [
+        { id: 'inv', t: 'INVENTORY',      k: '1',   a: -90,  c: '#27f0ff', m: 'Membuka Inventory'      },
+        { id: 'cl',  t: 'TOYS / CLOTHES', k: '3',   a: -18,  c: '#ffe14a', m: 'Membuka Toys / Clothes' },
+        { id: 'x',   t: 'CLOSE',          k: 'ESC', a:  54,  c: '#ff2e9a', m: 'Menu ditutup'           },
+        { id: 'id',  t: 'SHOW KTP',       k: '4',   a: 126,  c: '#a24dff', m: 'Menampilkan KTP'        },
+        { id: 'ph',  t: 'PHONE',          k: '2',   a: 198,  c: '#19ffb0', m: 'Membuka Phone'          }
+    ];
 
-            <div class="menu-node node-6" onclick="send('inv')">
-                <div class="node-content">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                    <span>Inv</span>
-                </div>
-            </div>
+    var g = document.getElementById('segs'), html = '';
+    items.forEach(function (it, i) {
+        var p = P(272, it.a), kw = it.k.length > 1 ? 52 : 36;
+        html += '<g class="seg" style="--c:' + it.c + '" tabindex="0" role="button" aria-label="' + it.t + '" data-i="' + i + '">' +
+            '<path class="shape" d="' + seg(it.a) + '"/>' +
+            '<path class="wash" d="' + seg(it.a) + '"/>' +
+            '<path class="acc" stroke-width="4" d="' + arc(R1 + 10, it.a - HALF + 8, it.a + HALF - 8) + '"/>' +
+            '<path class="acc" stroke-width="7" d="' + arc(R2 - 9, it.a - 14, it.a + 14) + '"/>' +
+            '<g transform="translate(' + p[0] + ' ' + p[1] + ')">' +
+                '<g class="ic" transform="translate(0 -34)">' + I[it.id] + '</g>' +
+                '<text class="lbl" y="30">' + it.t + '</text>' +
+                '<g class="key" transform="translate(0 46)"><rect x="' + (-kw / 2) + '" y="0" width="' + kw + '" height="32" rx="3"/><text y="23">' + it.k + '</text></g>' +
+            '</g></g>';
+    });
+    g.innerHTML = html;
 
-            <div class="menu-node node-7" onclick="openSubmenu('sub-others')">
-                <div class="node-content">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
-                    <span>Lainnya</span>
-                </div>
-            </div>
+    /* dekorasi: berlian di celah, tick derajat, segitiga penunjuk, hexagon tengah */
+    var d = '';
+    items.forEach(function (it) {
+        var a = it.a + HALF + 3, p = P(270, a);
+        d += '<rect x="-6" y="-6" width="12" height="12" fill="' + it.c + '" transform="translate(' + p[0] + ' ' + p[1] + ') rotate(45)"/>';
+    });
 
-            <div class="menu-node node-8" onclick="send('settings')">
-                <div class="node-content">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                    <span>Settings</span>
-                </div>
-            </div>
+    var lbls = [['N-01', -90], ['E-22', 0], ['S-37', 90], ['W-48', 180]];
+    lbls.forEach(function (l) {
+        var t = P(408, l[1]);
+        d += '<text class="tick" x="' + t[0] + '" y="' + (t[1] + 5) + '">' + l[0] + '</text>';
+    });
 
-        </div>
+    var mj = '', mn = '', k;
+    for (k = 0; k < 72; k++) {
+        var a = k * 5, l = k % 6 === 0 ? 14 : 6, s = P(196, a), e = P(196 - l, a), q = 'M' + s + 'L' + e;
+        if (k % 6 === 0) mj += q; else mn += q;
+    }
+    d += '<path d="' + mj + '" stroke="#27f0ff" stroke-width="2.5" opacity=".55"/>' +
+         '<path d="' + mn + '" stroke="#27f0ff" stroke-width="1.2" opacity=".55"/>';
+    document.getElementById('deco').innerHTML = d;
 
-        <!-- SUBMENU: LAINNYA -->
-        <div class="submenu" id="sub-others">
-            <div class="sub-item" onclick="send('baju')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"></path></svg>
-                <span>Baju</span>
-            </div>
-            <div class="sub-item" onclick="send('location')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                <span>Location</span>
-            </div>
-            <div class="sub-item" onclick="send('licenses')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                <span>Licenses</span>
-            </div>
-            <div class="sub-item sub-close" onclick="closeSubmenus()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-                <span>Tutup</span>
-            </div>
-        </div>
+    var hp = [];
+    for (k = 0; k < 6; k++) { hp.push(P(158, k * 60 - 30).join(',')); }
+    document.getElementById('hex').setAttribute('points', hp.join(' '));
 
-        <!-- SUBMENU: MY CAR PANEL -->
-        <div class="submenu" id="sub-car">
-            <div class="sub-item" onclick="send('key')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
-                <span>Key</span>
-            </div>
-            <div class="sub-item" onclick="send('engine')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                <span>Engine</span>
-            </div>
-            <div class="sub-item" onclick="send('lock')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                <span>Lock</span>
-            </div>
-            <div class="sub-item" onclick="send('unlock')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
-                <span>Unlock</span>
-            </div>
-            <div class="sub-item" onclick="send('light')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z"></path></svg>
-                <span>Light</span>
-            </div>
-            <div class="sub-item" onclick="send('cardoc')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                <span>Car Doc</span>
-            </div>
-            <div class="sub-item sub-close" onclick="closeSubmenus()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
-                <span>Kembali</span>
-            </div>
-        </div>
+    /* fallback logo */
+    var li = document.getElementById('logoImg');
+    li.addEventListener('error', function () {
+        li.style.display = 'none';
+        document.getElementById('dflt').style.display = 'block';
+    });
 
-    </div>
+    // ── Aurora CEF bridge ────────────────────────────────────────────────────
+    // window.cef disuntikkan Aurora setelah halaman load; poll sampai tersedia.
+    var _cefPending = [];   // {event, fn} yang didaftarkan sebelum cef siap
+    var _cefFlushed = false;
 
-    <script>
-        const mainRing = document.getElementById('mainRing');
-        const overlay = document.getElementById('overlay');
+    function _hasCef() {
+        return typeof window.cef !== 'undefined' &&
+               typeof window.cef.on   === 'function' &&
+               typeof window.cef.emit === 'function';
+    }
 
-        function openSubmenu(id) {
-            closeSubmenus();
-            document.getElementById(id).classList.add('active');
-            mainRing.classList.add('blurred');
-            overlay.classList.add('active');
+    function _cefEmit(eventName, data) {
+        if (_hasCef()) window.cef.emit(eventName, data);
+    }
+
+    function _cefOn(eventName, fn) {
+        if (_hasCef()) {
+            window.cef.on(eventName, fn);
+        } else {
+            _cefPending.push({ event: eventName, fn: fn });
         }
+    }
 
-        function closeSubmenus() {
-            document.querySelectorAll('.submenu').forEach(el => {
-                el.classList.remove('active');
-            });
-            mainRing.classList.remove('blurred');
-            overlay.classList.remove('active');
+    function _cefFlush() {
+        if (_cefFlushed || !_hasCef()) return;
+        _cefFlushed = true;
+        for (var i = 0; i < _cefPending.length; i++) {
+            try { window.cef.on(_cefPending[i].event, _cefPending[i].fn); } catch (e) {}
         }
+        _cefPending = [];
+    }
 
-        function send(action) {
-            if (typeof cef !== 'undefined') {
-                cef.emit('radialAction', action);
-            } else {
-                console.log('CEF Action:', action);
-            }
+    var _cefTries = 0;
+    var _cefTimer = setInterval(function () {
+        _cefTries++;
+        if (_hasCef()) {
+            clearInterval(_cefTimer);
+            _cefFlush();
         }
-    </script>
+        if (_cefTries > 50) clearInterval(_cefTimer); // 5 detik max
+    }, 100);
+
+    // ── Logika menu ──────────────────────────────────────────────────────────
+    var stage = document.getElementById('stage');
+    var toast = document.getElementById('toast');
+    var tt;
+
+    function say(m) {
+        toast.textContent = m;
+        toast.classList.add('show');
+        clearTimeout(tt);
+        tt = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+    }
+
+    function run(i) {
+        var it = items[i];
+        var els = g.querySelectorAll('.seg');
+        els.forEach(function (e) { e.classList.remove('on'); });
+        els[i].classList.add('on');
+        setTimeout(function () { els[i].classList.remove('on'); }, 250);
+        stage.classList.add('closed');
+        say(it.m);
+        // Kirim action ke Pawn via Aurora CEF
+        _cefEmit('radial:action', it.id);
+    }
+
+    // Terima event dari Pawn: radial:open → tampilkan menu
+    _cefOn('radial:open', function () {
+        stage.classList.remove('closed');
+    });
+
+    // Terima event dari Pawn: radial:close → sembunyikan menu
+    _cefOn('radial:close', function () {
+        stage.classList.add('closed');
+    });
+
+    g.addEventListener('click', function (e) {
+        var s = e.target.closest('.seg');
+        if (s) run(+s.dataset.i);
+    });
+
+    g.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.i) {
+            e.preventDefault();
+            run(+e.target.dataset.i);
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !stage.classList.contains('closed')) {
+            run(2); // item index 2 = CLOSE
+        } else if (e.key === 'm' || e.key === 'M') {
+            stage.classList.remove('closed');
+        } else if (!stage.classList.contains('closed')) {
+            var m = { '1': 0, '2': 4, '3': 1, '4': 3 }[e.key];
+            if (m !== undefined) run(m);
+        }
+    });
+}());
+</script>
 </body>
 </html>
